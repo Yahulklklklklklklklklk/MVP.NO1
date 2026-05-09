@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}查询历史 - 开源威胁情报智能分级搜索平台{% endblock %}
+
+{% block content %}
+<div class="portal-page-wrap">
+  <section class="portal-page-head">
+    <div class="portal-page-kicker">Threat Intelligence Search Platform</div>
+    <div class="portal-page-title">查询历史</div>
+    <div class="portal-page-desc">
+      查看当前账号最近的威胁指标查询记录，支持按时间倒序回溯检索过程。
+    </div>
+  </section>
+
+  <section class="portal-stat-grid">
+    <div class="portal-stat-card">
+      <div class="portal-stat-card-label">当前用户</div>
+      <div class="portal-stat-card-value">{{ user.username if user else '-' }}</div>
+    </div>
+
+    <div class="portal-stat-card">
+      <div class="portal-stat-card-label">角色</div>
+      <div class="portal-stat-card-value">
+        {% if user %}
+          {% if user.role == 'admin' %}
+            管理员
+          {% elif user.role == 'analyst' %}
+            分析员
+          {% else %}
+            {{ user.role }}
+          {% endif %}
+        {% else %}
+          -
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="portal-stat-card">
+      <div class="portal-stat-card-label">历史记录数</div>
+      <div class="portal-stat-card-value">{{ total if total is defined else (histories|length if histories else 0) }}</div>
+    </div>
+  </section>
+
+  <section class="portal-table-card">
+    <div class="portal-table-title">最近查询记录</div>
+    <div class="portal-table-desc">
+      默认按时间倒序显示，展示查询内容、类型、结果数和查询时间。
+    </div>
+
+    <div class="portal-table-wrap">
+      <table class="portal-table-clean">
+        <thead>
+          <tr>
+            <th>序号</th>
+            <th>查询内容</th>
+            <th>指标类型</th>
+            <th>结果数</th>
+            <th>查询时间</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if histories %}
+            {% for item in histories %}
+            <tr>
+              <td>{{ (page - 1) * per_page + loop.index }}</td>
+              <td class="portal-text-strong">{{ item.query_text }}</td>
+              <td><span class="portal-tag-inline">{{ item.query_type }}</span></td>
+              <td>{{ item.result_count }}</td>
+              <td>{{ item.queried_at_display if item.queried_at_display is defined else item.queried_at }}</td>
+              <td>
+                <a class="portal-admin-btn portal-admin-btn-light" href="/history/{{ item.id }}">
+                  查看详情
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="6"><div class="portal-empty-inline">暂无查询记录。</div></td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="portal-pagination">
+      <div class="portal-pagination-meta">
+        第 {{ page }} / {{ total_pages }} 页，共 {{ total }} 条
+      </div>
+
+      <div class="portal-pagination-actions">
+        {% if has_prev %}
+          <a class="portal-page-btn" href="/history?page=1">首页</a>
+          <a class="portal-page-btn" href="/history?page={{ prev_page }}">上一页</a>
+        {% else %}
+          <span class="portal-page-btn disabled">首页</span>
+          <span class="portal-page-btn disabled">上一页</span>
+        {% endif %}
+
+        <span class="portal-page-current">{{ page }}</span>
+
+        {% if has_next %}
+          <a class="portal-page-btn" href="/history?page={{ next_page }}">下一页</a>
+          <a class="portal-page-btn" href="/history?page={{ total_pages }}">末页</a>
+        {% else %}
+          <span class="portal-page-btn disabled">下一页</span>
+          <span class="portal-page-btn disabled">末页</span>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
